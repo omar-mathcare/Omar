@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Om@R Math Care</title>
+<style>*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#eef2f7}header{background:#0f3a8a;color:#fff;padding:16px;text-align:center}.logo{font-weight:900;font-size:24px}.card{background:#fff;margin:12px;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:14px;padding:13px 10px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;width:100%}.b1{background:#0f3a8a}.b2{background:#0ea5e9}.b3{background:#16a34a}.b4{background:#f59e0b}.b5{background:#7c3aed}.b6{background:#ef4444}input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}.hidden{display:none}.small{font-size:12px;color:#666}.big{font-size:22px;font-weight:900}.pill{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}.due{background:#fee2e2;color:#b91c1c}.paid{background:#dcfce7;color:#166534}.stu{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}.stu img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#ddd}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:4px;text-align:center}th{background:#eff6ff}.scroll{overflow-x:auto}</style></head>
+<body><header><div class="logo">Om@R Math Care</div><div id="who" style="font-size:13px;font-weight:700;margin-top:4px"></div></header>
+
+<div id="loginPage" class="card" style="max-width:420px;margin:30px auto">
+<select id="user"><option value="omor">ওমর ফারুক</option><option value="liton">মোস্তাসিম কামাল লিটন</option><option value="sanjit">সঞ্জিত কুমার পাল</option></select>
+<input id="pass" type="password" placeholder="পাসওয়ার্ড">
+<button class="btn b1" onclick="login()">লগইন</button></div>
+
+<div id="app" class="hidden">
+<div class="card"><div style="display:flex;justify-content:space-between"><div><div class="small">আজকে</div><div class="big" id="todayAmt">৳০</div></div><div><div class="small">এই মাসে</div><div class="big" id="monthAmt">৳০</div></div><div><div class="small">দেয় নাই</div><div class="big" style="color:#dc2626" id="dueCount">০ জন</div></div></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn b5" onclick="show('settings')">সেটিংস</button><button class="btn b6" onclick="logout()">লগআউট</button></div></div>
+
+<div class="card" id="menuCard"><div class="grid" id="menuGrid"></div></div>
+
+<div id="students" class="card hidden"><h3>শিক্ষার্থী যোগ করুন</h3>
+<input id="sName" placeholder="শিক্ষার্থীর নাম">
+<input id="sRoll" placeholder="রোল">
+<select id="sClass"><option>৬ষ্ঠ শ্রেণি</option><option>৭ম শ্রেণি</option><option>৮ম শ্রেণি</option><option>৯ম শ্রেণি</option><option>১০ম শ্রেণি</option><option>এসএসসি</option></select>
+<input id="sPhone" placeholder="অভিভাবকের নাম্বার">
+<label class="small">ছবি</label><input id="sPhoto" type="file" accept="image/*">
+<button class="btn b1" onclick="addStudent()">শিক্ষার্থী যোগ করুন</button></div>
+
+<div id="hisab" class="card hidden"><h3>শিক্ষার্থী হিসাব - শ্রেণী অনুযায়ী</h3>
+<label>কোন শ্রেণীর শিক্ষার্থী দেখবেন?</label>
+<select id="hisabClass" onchange="render()"><option value="সব">সব শ্রেণী</option><option>৬ষ্ঠ শ্রেণি</option><option>৭ম শ্রেণি</option><option>৮ম শ্রেণি</option><option>৯ম শ্রেণি</option><option>১০ম শ্রেণি</option><option>এসএসসি</option></select>
+<p class="small">শ্রেণী সিলেক্ট করলে শুধু ওই শ্রেণীর শিক্ষার্থী দেখা যাবে। তারপর নামে ক্লিক করলে ১২ মাসের হিসাব আসবে।</p>
+<div id="hisabList"></div><div id="hisabDetail"></div></div>
+
+<div id="attend" class="card hidden"><h3>হাজিরা</h3>
+<label>ক্লাস সিলেক্ট করুন</label><select id="attClass" onchange="render()"><option value="সব">সব ক্লাস</option><option>৬ষ্ঠ শ্রেণি</option><option>৭ম শ্রেণি</option><option>৮ম শ্রেণি</option><option>৯ম শ্রেণি</option><option>১০ম শ্রেণি</option><option>এসএসসি</option></select>
+<label>মাস সিলেক্ট করুন</label><select id="attMonth" onchange="render()"></select>
+<h4>আজকের হাজিরা নিন</h4><div id="attendList"></div>
+<h4>মাসওয়ারি হাজিরা ডাটাবেজ - পুরা মাসের তারিখ সহ</h4><div class="scroll" id="attendTable"></div></div>
+
+<div id="fees" class="card hidden"><h3>টাকা জমা - মাস সিলেক্ট করুন</h3><div id="feeList"></div></div>
+
+<div id="expense" class="card hidden"><h3>খরচ</h3><select id="eType"><option>ভাড়া</option><option>কারেন্ট বিল</option><option>মার্কার / খাতা</option><option>অন্য খরচ</option></select><input id="eAmt" type="number" placeholder="টাকার পরিমাণ"><input id="eNote" placeholder="নোট"><button class="btn b4" onclick="addExpense()">খরচ যোগ করুন</button><div id="expenseList"></div></div>
+
+<div id="teachers" class="card hidden"><h3>স্যারদের হিসাব + মাস শেষে ভাগ</h3><div id="teacherStats"></div><div id="splitBox" style="background:#eff6ff;padding:12px;border-radius:12px;font-weight:800;margin-top:10px"></div></div>
+
+<div id="due" class="card hidden"><h3>বকেয়া লিস্ট</h3><div id="dueList"></div></div>
+
+<div id="classfee" class="card hidden"><h3>ক্লাস অনুযায়ী ফি</h3><div id="feeInputs"></div><button class="btn b1" onclick="saveClassFee()">ফি সেভ করুন</button></div>
+
+<div id="settings" class="card hidden"><h3>সেটিংস - সবাই খুলতে পারবে</h3><p class="small">কোন অপশন দেখাবো / লুকাবো - টিক দাও</p><div id="toggleList"></div>
+<h4>পাসওয়ার্ড বদলান</h4><input id="oldPass" type="password" placeholder="পুরাতন পাসওয়ার্ড"><input id="newPass" type="password" placeholder="নতুন পাসওয়ার্ড"><button class="btn b1" onclick="changePass()">পাসওয়ার্ড বদলান</button></div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('omar_final3')||'{"students":[],"payments":[],"expenses":[],"attend":{},"classFee":{"৬ষ্ঠ শ্রেণি":500,"৭ম শ্রেণি":500,"৮ম শ্রেণি":500,"৯ম শ্রেণি":600,"১০ম শ্রেণি":600,"এসএসসি":700},"show":{"students":true,"hisab":true,"attend":true,"fees":true,"expense":true,"teachers":true,"due":true,"classfee":true}}');
+let PW=JSON.parse(localStorage.getItem('omar_pw3')||'{"omor":"1234","liton":"1234","sanjit":"1234"}');
+let current=null;const months=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const teachers={omor:'ওমর ফারুক',liton:'মোস্তাসিম কামাল লিটন',sanjit:'সঞ্জিত কুমার পাল'};
+const classes=['৬ষ্ঠ শ্রেণি','৭ম শ্রেণি','৮ম শ্রেণি','৯ম শ্রেণি','১০ম শ্রেণি','এসএসসি'];
+const menuItems=[['students','শিক্ষার্থী','b1'],['hisab','শিক্ষার্থী হিসাব','b3'],['attend','হাজিরা','b2'],['fees','টাকা / ফি','b3'],['expense','খরচ','b4'],['teachers','স্যারদের হিসাব','b5'],['due','বকেয়া লিস্ট','b6'],['classfee','ক্লাস অনুযায়ী ফি','b1']];
+function save(){localStorage.setItem('omar_final3',JSON.stringify(DB));localStorage.setItem('omar_pw3',JSON.stringify(PW));render();}
+function login(){let u=document.getElementById('user').value,p=document.getElementById('pass').value;if(p!==PW[u]){alert('পাসওয়ার্ড ভুল!');return;}current=u;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').innerHTML='লগইন আছেন: '+teachers[u]+' স্যার';render();}
+function logout(){location.reload();}
+function show(id){['students','hisab','attend','fees','expense','teachers','due','classfee','settings'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');render();}
+function saveClassFee(){classes.forEach(c=>{let v=document.getElementById('fee_'+c).value;if(v)DB.classFee[c]=parseInt(v);});save();alert('ফি সেভ হয়েছে!');}
+function changePass(){let o=document.getElementById('oldPass').value,n=document.getElementById('newPass').value;if(o!==PW[current]){alert('পুরাতন পাসওয়ার্ড ভুল!');return;}if(!n||n.length<4){alert('নতুন পাসওয়ার্ড কমপক্ষে ৪ সংখ্যার দিন');return;}PW[current]=n;save();alert('পাসওয়ার্ড বদলে গেছে!');}
+function addStudent(){let n=document.getElementById('sName').value,r=document.getElementById('sRoll').value,c=document.getElementById('sClass').value,ph=document.getElementById('sPhone').value;let f=document.getElementById('sPhoto').files[0];if(!n){alert('শিক্ষার্থীর নাম দিন');return;}
+let done=(photo)=>{DB.students.push({id:Date.now(),name:n,roll:r,cls:c,phone:ph,photo:photo,fee:DB.classFee[c]||0});save();document.getElementById('sName').value='';alert('শিক্ষার্থী যোগ হয়েছে!');};
+if(f){let rd=new FileReader();rd.onload=e=>done(e.target.result);rd.readAsDataURL(f);}else done('');}
+function addExpense(){let t=document.getElementById('eType').value,a=parseInt(document.getElementById('eAmt').value||0),note=document.getElementById('eNote').value;DB.expenses.push({type:t,amt:a,note:note,by:teachers[current],date:new Date().toLocaleDateString('bn-BD')});save();}
+function payForm(id){let s=DB.students.find(x=>x.id==id);let html=`<div style="background:#f0f9ff;padding:10px;border-radius:10px;margin:5px 0"><b>${s.name} - টাকা জমা</b><br><label>মাস সিলেক্ট করুন</label><select id="payMonth_${id}">${months.map((m,i)=>`<option value="${i}" ${i==new Date().getMonth()?'selected':''}>${m}</option>`).join('')}</select><input id="payAmt_${id}" type="number" placeholder="কত টাকা দিলো?" value="${s.fee||''}"><input id="payNote_${id}" placeholder="ছাড় / নোট"><button class="btn b3" onclick="doPay(${id})">জমা করুন</button></div>`;document.getElementById('payBox_'+id).innerHTML=html;}
+function doPay(id){let mi=parseInt(document.getElementById('payMonth_'+id).value);let amt=parseInt(document.getElementById('payAmt_'+id).value||0);let note=document.getElementById('payNote_'+id).value;if(!amt){alert('টাকার পরিমাণ দিন');return;}DB.payments.push({sid:id,amt:amt,monthName:months[mi],month:mi,by:teachers[current],byId:current,date:new Date().toLocaleDateString('bn-BD'),note:note,year:new Date().getFullYear()});save();alert('টাকা জমা হয়েছে!');}
+function toggleAttend(id){let d=new Date().toDateString();DB.attend[d]=DB.attend[d]||{};DB.attend[d][id]=!DB.attend[d][id];save();}
+function toggleAttendDate(id,ds){DB.attend[ds]=DB.attend[ds]||{};DB.attend[ds][id]=!DB.attend[ds][id];save();}
+function openHisab(id){let s=DB.students.find(x=>x.id==id);let y=new Date().getFullYear();let total=0,html=`<div style="background:#eff6ff;padding:12px;border-radius:12px"><b>${s.name}</b> - রোল: ${s.roll||'-'} | ${s.cls} | ফোন: ${s.phone||'-'} | মাসিক ফি: ৳${s.fee||0}<br><b>${y} সালের পুরা হিসাব - ১২ মাস</b><br><br>`;months.forEach((m,i)=>{let pays=DB.payments.filter(p=>p.sid==id&&p.month==i&&p.year==y);let sum=pays.reduce((a,b)=>a+b.amt,0);total+=sum;html+=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ddd"><span>${m}</span><span>${sum>0?'৳'+sum+' - '+pays.map(p=>p.by).join(', ')+(pays[0].note?' ('+pays[0].note+')':''):'<span style="color:red">দেয় নাই</span>'}</span></div>`});html+=`<br><b>এই বছরে মোট দিয়েছে: ৳${total}</b><br><b>বাকি মাস: ${12-months.filter((m,i)=>DB.payments.some(p=>p.sid==id&&p.month==i&&p.year==y)).length} মাস</b></div>`;document.getElementById('hisabDetail').innerHTML=html;}
+function toggleShow(key){DB.show[key]=!DB.show[key];save();}
+function render(){
+let today=new Date().toLocaleDateString('bn-BD');let month=new Date().getMonth();let y=new Date().getFullYear();let mp=DB.payments.filter(p=>p.month==month&&p.year==y);let total=mp.reduce((a,b)=>a+b.amt,0);let exp=DB.expenses.reduce((a,b)=>a+b.amt,0);
+document.getElementById('monthAmt').innerText='৳'+total;document.getElementById('todayAmt').innerText='৳'+mp.filter(p=>p.date==today).reduce((a,b)=>a+b.amt,0);
+document.getElementById('dueCount').innerText=DB.students.filter(s=>!DB.payments.some(p=>p.sid==s.id&&p.month==month)).length+' জন';
+document.getElementById('menuGrid').innerHTML=menuItems.filter(m=>DB.show[m[0]]!==false).map(m=>`<button class="btn ${m[2]}" onclick="show('${m[0]}')">${m[1]}</button>`).join('');
+document.getElementById('toggleList').innerHTML=menuItems.map(m=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" style="width:20px" ${DB.show[m[0]]!==false?'checked':''} onchange="toggleShow('${m[0]}')"> ${m[1]}</label>`).join('');
+document.getElementById('feeInputs').innerHTML=classes.map(c=>`<label>${c} - ফি</label><input id="fee_${c}" type="number" value="${DB.classFee[c]||''}">`).join('');
+// Hisab - Class Filter
+let hc=document.getElementById('hisabClass')?document.getElementById('hisabClass').value:'সব';
+let hFiltered=DB.students.filter(s=>hc=='সব'||s.cls==hc);
+document.getElementById('hisabList').innerHTML=hFiltered.map(s=>`<div class="stu" onclick="openHisab(${s.id})">${s.photo?`<img src="${s.photo}">`:`<div style="width:48px;height:48px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center">👤</div>`}<div><b>${s.name}</b> - রোল: ${s.roll||'-'} | ${s.cls}<br><span class="small">ফি ৳${s.fee||0} | ${s.phone||''} - ক্লিক করলে ১২ মাসের হিসাব</span></div></div>`).join('')||'এই শ্রেণীতে শিক্ষার্থী নাই।';
+// Attend Month Select
+let attSel=document.getElementById('attMonth');if(attSel&&attSel.options.length==0){attSel.innerHTML=months.map((m,i)=>`<option value="${i}" ${i==month?'selected':''}>${m}</option>`).join('');}
+let attMonth=attSel?parseInt(attSel.value):month;
+let sel=document.getElementById('attClass')?document.getElementById('attClass').value:'সব';let filtered=DB.students.filter(s=>sel=='সব'||s.cls==sel);
+document.getElementById('attendList').innerHTML=filtered.map(s=>{let d=new Date().toDateString();let on=DB.attend[d]&&DB.attend[d][s.id];return `<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${s.name} - ${s.cls} - রোল ${s.roll||''}</span><button style="background:${on?'#16a34a':'#ddd'};border:0;padding:8px 14px;border-radius:20px" onclick="toggleAttend(${s.id})">${on?'উপস্থিত':'অনুপস্থিত'}</button></div>`}).join('')||'এই ক্লাসে শিক্ষার্থী নাই।';
+// Monthly Table
+let daysInMonth=new Date(y,attMonth+1,0).getDate();let head='<tr><th>নাম / রোল</th>';for(let d=1;d<=daysInMonth;d++)head+=`<th>${d}</th>`;head+='<th>মোট</th></tr>';
+let rows=filtered.map(s=>{let cnt=0;let tds='';for(let d=1;d<=daysInMonth;d++){let ds=new Date(y,attMonth,d).toDateString();let on=DB.attend[ds]&&DB.attend[ds][s.id];if(on)cnt++;tds+=`<td onclick="toggleAttendDate(${s.id},'${ds}')" style="cursor:pointer;background:${on?'#dcfce7':'#fee2e2'}">${on?'✅':'❌'}</td>`;}return `<tr><td style="text-align:left;white-space:nowrap"><b>${s.name}</b><br><span class="small">রোল ${s.roll||''} | ${s.cls}</span></td>${tds}<td><b>${cnt}</b></td></tr>`}).join('');
+document.getElementById('attendTable').innerHTML=`<p class="small">${months[attMonth]} মাসের হাজিরা - যেকোনো ঘরে ক্লিক করলে ✅ / ❌ বদলাবে</p><table>${head}${rows}</table>`||'';
+document.getElementById('feeList').innerHTML=DB.students.map(s=>{let paid=DB.payments.filter(p=>p.sid==s.id&&p.month==month).reduce((a,b)=>a+b.amt,0);return `<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${s.name}</b> - ${s.cls} - রোল ${s.roll||''} | এই মাসে জমা ৳${paid} <span class="pill ${paid>0?'paid':'due'}">${paid>0?'জমা দিয়েছে':'দেয় নাই'}</span><br><button class="btn b3" style="padding:8px;margin-top:6px" onclick="payForm(${s.id})">টাকা জমা দিন</button><div id="payBox_${s.id}"></div></div>`}).join('');
+document.getElementById('expenseList').innerHTML=DB.expenses.map(e=>`<div>${e.date} - ${e.type} - ৳${e.amt} - ${e.note} (${e.by})</div>`).join('')+`<b>মোট খরচ: ৳${exp}</b>`;
+let tHtml='';for(let k in teachers){let amt=DB.payments.filter(p=>p.byId==k&&p.month==month).reduce((a,b)=>a+b.amt,0);tHtml+=`<div style="display:flex;justify-content:space-between;padding:8px 0"><span>${teachers[k]}</span><b>নিয়েছেন: ৳${amt}</b></div>`}document.getElementById('teacherStats').innerHTML=tHtml;
+document.getElementById('splitBox').innerHTML=`মোট আয় ৳${total} - মোট খরচ ৳${exp} = লাভ ৳${total-exp} <br>প্রত্যেকে পাবেন: ৳${Math.floor((total-exp)/3)}`;
+document.getElementById('dueList').innerHTML=DB.students.map(s=>{let paid=DB.payments.some(p=>p.sid==s.id&&p.month==month);if(paid)return '';return `<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${s.name}</b> - ${s.cls} - রোল ${s.roll||''} - ${months[month]} মাসে দেয় নাই - ${s.phone||''}</div>`}).join('')||'সবার টাকা পরিশোধ!';
+}render();
+</script></body></html>
